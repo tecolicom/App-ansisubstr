@@ -12,7 +12,7 @@ use Getopt::EX::Hashed 1.05; {
     Getopt::EX::Hashed->configure(DEFAULT => [ is => 'rw' ]);
 
     has pad       => ' p     ' ;
-    has splitwide => '   =s  ' ;
+    has splitwide => '   :s  ' ;
     has help      => ' h     ' ;
     has version   => ' v     ' ;
 
@@ -48,8 +48,12 @@ sub run {
 
     my %opt = (pad => $app->pad);
     if (defined(my $char = $app->splitwide)) {
-	$char =~ /\A(\X)(\X)?/ or return usage();
-	@opt{qw(lefthalf righthalf)} = ($1, $2 // $1);
+	if ($char eq '') {
+	    @opt{qw(lefthalf righthalf)} = ("\N{NO-BREAK SPACE}") x 2;
+	} else {
+	    $char =~ /\A(\X)(\X)?/;
+	    @opt{qw(lefthalf righthalf)} = ($1, $2 // $1);
+	}
     }
 
     binmode STDIN,  ':raw';

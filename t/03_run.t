@@ -14,6 +14,7 @@ test option => q(0 0 -- -x),           stdin => "ab\n",         expect => "-xab\
 test option => q(1 0 X -p),            stdin => "ab\n",         expect => "aXb\n";
 test option => q(--splitwide='<>' 5 2), stdin => "あいうえお\n", expect => "><\n";
 test option => q(--splitwide=: 5 2),   stdin => "あいうえお\n", expect => "::\n";
+test option => q(--splitwide= 5 2),    stdin => "あいうえお\n", expect => "\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}\n";
 test option => q(20 0 X),              stdin => "ab\ncd",       expect => "ab\ncd";
 test option => q(-p 4 0 X),            stdin => "ab\n",         expect => "ab  X\n";
 test option => q(9),                   stdin => "abc\n",        expect => "\n";
