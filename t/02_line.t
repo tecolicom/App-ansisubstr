@@ -1,0 +1,35 @@
+use v5.14;
+use warnings;
+use utf8;
+use open IO => ':utf8', ':std';
+use Test::More;
+
+use App::ansisubstr;
+
+sub line { App::ansisubstr::ansi_substr_line(@_) }
+sub plain { my $s = shift; defined $s ? $s =~ s/\e\[[\d;]*m//gr : undef }
+
+my $text = "あいうえお";
+for (
+    [ [ $text, 4, 0, 'X'   ], 'あいXうえお' ],
+    [ [ $text, 4, 2, 'X'   ], 'あいXえお' ],
+    [ [ $text, 5, 3, 'XYZ' ], 'あい◖XYZお' ],
+    [ [ $text, 5, 2        ], '◗◖' ],
+    [ [ $text, 5, 1, ''    ], 'あい◖えお' ],
+    [ [ $text, -3          ], '◗お' ],
+    [ [ $text, 0, -1       ], 'あいうえ◖' ],
+    [ [ $text, 20, 0, 'X'  ], undef ],
+    [ [ $text, 20, 0, 'X', pad => 1 ], $text . ' ' x 10 . 'X' ],
+    [ [ $text, 5, 2, undef, lefthalf => '<', righthalf => '>' ], '><' ],
+    [ [ '', 0, 0, 'X'      ], 'X' ],
+    [ [ '', 0              ], '' ],
+) {
+    my($args, $expect) = @$_;
+    is plain(line(@$args)), $expect,
+	sprintf "line(%s)", join ', ', map $_ // 'undef', @$args;
+}
+
+like line("\e[45mあいうえお\e[m", 5, 3, "XYZ"),
+    qr/^\e\[45mあい◖.*XYZ.*\e\[45mお/, "half keeps color, color resumes";
+
+done_testing;

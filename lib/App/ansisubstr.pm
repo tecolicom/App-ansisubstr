@@ -30,4 +30,32 @@ sub range {
     ($start, $end - $start);
 }
 
+use charnames ":full";
+use Text::ANSI::Fold qw(ansi_fold);
+
+sub ansi_width { (ansi_fold($_[0], -1))[2] }
+
+##
+## Apply substr to TEXT by screen columns.  Return the part in the
+## range, or the whole text with the range replaced if REPLACEMENT is
+## given.  Return undef if the range is outside of the text.
+##
+sub ansi_substr_line {
+    my($text, $offset, $length, $replacement, %opt) = @_;
+    my $width = ansi_width($text);
+    if ($opt{pad} and $offset > $width) {
+	$text .= ' ' x ($offset - $width);
+	$width = $offset;
+    }
+    my($start, $len) = range($width, $offset, $length) or return undef;
+    my $fold = Text::ANSI::Fold->new(
+	splitwide => 1,
+	lefthalf  => $opt{lefthalf}  // "\N{LEFT HALF BLACK CIRCLE}",
+	righthalf => $opt{righthalf} // "\N{RIGHT HALF BLACK CIRCLE}",
+    );
+    my @part = map $_ // '',
+	($fold->text($text)->chops(width => [ $start, $len, -1 ]))[0..2];
+    defined $replacement ? join('', $part[0], $replacement, $part[2]) : $part[1];
+}
+
 1;
