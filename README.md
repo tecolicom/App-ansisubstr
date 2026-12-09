@@ -1,0 +1,109 @@
+
+# NAME
+
+ansisubstr - substr command handling ANSI terminal sequences
+
+# SYNOPSIS
+
+    ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
+
+    -p, --pad             pad a short line with spaces up to OFFSET
+        --splitwide=XY    characters for the halves of a split wide
+                          character (default: ◖◗)
+    -h, --help
+    -v, --version
+
+# VERSION
+
+Version 0.01
+
+# DESCRIPTION
+
+**ansisubstr** reads the standard input, and applies Perl's `substr`
+to each line by the columns on the screen.  ANSI terminal sequences
+take no columns and wide characters take two, and the colors of the
+text are kept.
+
+Without _REPLACEMENT_, the part of the line in the range is printed.
+With _REPLACEMENT_, the line with the range replaced is printed, as
+if a string was assigned to `substr`.  A _LENGTH_ of 0 inserts the
+string.
+
+    $ ansisubstr 4 0 X      insert X at column 4
+    $ ansisubstr 4 2 X      replace columns 4 and 5 by X
+    $ ansisubstr 4 2 ''     remove columns 4 and 5
+    $ ansisubstr -10        the last 10 columns
+    $ ansisubstr 0 -1       all but the last column
+
+Extracting and removing columns are also done by [ansicut(1)](http://man.he.net/man1/ansicut) and
+[ansicolrm(1)](http://man.he.net/man1/ansicolrm).  What is new here is inserting and replacing, and
+counting columns from the end of the line.
+
+The command takes no file argument, as [colrm(1)](http://man.he.net/man1/colrm) does not.
+
+## Columns
+
+Columns are counted from 0, following the rules of Perl's `substr`.
+
+- A negative _OFFSET_ counts from the end of the line.
+- Without _LENGTH_, the range goes to the end of the line.  A negative
+_LENGTH_ leaves that many columns at the end.
+- If a part of the range is outside of the line, the part inside is
+used.  If the whole range is outside, the line is printed as it is
+when there is a _REPLACEMENT_, and an empty line is printed when
+there is not.  With the **--pad** option, a line shorter than
+_OFFSET_ is filled with spaces first.
+
+A _REPLACEMENT_ beginning with `-` is put after `--`, as in
+`ansisubstr 0 0 -- -x`.  Options may come before or after the
+arguments.
+
+## Wide characters
+
+When an end of the range falls in the middle of a wide character, the
+character is split into the left and right half, shown by `◖` (LEFT
+HALF BLACK CIRCLE) and `◗` (RIGHT HALF BLACK CIRCLE), with the color
+of the character.  The columns of the text outside of the range never
+move, except by the difference in width of the replacement.
+
+    $ echo あいうえお | ansisubstr 5 3 XYZ
+    あい◖XYZお
+
+# OPTIONS
+
+- **-p**, **--pad**
+
+    If the line is shorter than a positive _OFFSET_, fill it with spaces
+    up to _OFFSET_ before processing.
+
+- **--splitwide**=_XY_
+
+    Use the characters _X_ and _Y_ for the left and right half of a
+    split wide character.  A single character is used for both.  This is
+    the same as the option of [ansifold(1)](http://man.he.net/man1/ansifold).
+
+- **-h**, **--help**
+- **-v**, **--version**
+
+# INSTALL
+
+    $ cpanm App::ansisubstr
+
+# SEE ALSO
+
+[App::ansisubstr](https://github.com/tecolicom/App-ansisubstr)
+
+[ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm)
+
+[Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold)
+
+# AUTHOR
+
+Kazumasa Utashiro
+
+# LICENSE
+
+Copyright ©︎ 2026 Kazumasa Utashiro
+
+This library is free software; you can redistribute it and/or modify
+it under the same terms as Perl itself.

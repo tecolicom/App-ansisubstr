@@ -4,9 +4,74 @@ our $VERSION = "0.01";
 use v5.14;
 use warnings;
 
-sub new {
-    my $class = shift;
-    bless {}, $class;
+use Encode;
+use Pod::Usage;
+
+use Getopt::EX::Hashed 1.05; {
+
+    Getopt::EX::Hashed->configure(DEFAULT => [ is => 'rw' ]);
+
+    has pad       => ' p     ' ;
+    has splitwide => '   =s  ' ;
+    has help      => ' h     ' ;
+    has version   => ' v     ' ;
+
+    has '+help' => sub {
+	pod2usage
+	    -verbose  => 99,
+	    -sections => [ qw(SYNOPSIS VERSION) ];
+    };
+
+    has '+version' => sub {
+	print "Version: $VERSION\n";
+	exit;
+    };
+
+} no Getopt::EX::Hashed;
+
+my $integer = qr/\A-?\d+\z/;
+
+sub run {
+    my $app = shift;
+    local @ARGV = map { utf8::is_utf8($_) ? $_ : decode('utf8', $_) } @_;
+
+    use Getopt::EX::Long qw(:DEFAULT ExConfigure Configure);
+    ExConfigure BASECLASS => [ __PACKAGE__, 'Getopt::EX' ];
+    Configure qw(bundling permute),
+	'prefix_pattern=--|-(?!\d)', 'long_prefix_pattern=--';
+    $app->getopt or return usage();
+
+    my($offset, $length, $replacement, @extra) = @ARGV;
+    defined $offset and $offset =~ $integer or return usage();
+    not defined $length or $length =~ $integer or return usage();
+    @extra and return usage();
+
+    my %opt = (pad => $app->pad);
+    if (defined(my $char = $app->splitwide)) {
+	$char =~ /\A(\X)(\X)?/ or return usage();
+	@opt{qw(lefthalf righthalf)} = ($1, $2 // $1);
+    }
+
+    binmode STDIN,  ':raw';
+    binmode STDOUT, ':raw';
+    while (my $line = <STDIN>) {
+	my $nl = $line =~ s/(\n)\z// ? $1 : '';
+	my $text = eval { decode('UTF-8', $line, Encode::FB_CROAK) };
+	if (not defined $text) {
+	    warn "ansisubstr: invalid UTF-8 at line $., passed through\n";
+	    print $line, $nl;
+	    next;
+	}
+	my $result = ansi_substr_line($text, $offset, $length, $replacement, %opt)
+	    // (defined $replacement ? $text : '');
+	print encode('UTF-8', $result), $nl;
+    }
+    return 0;
+}
+
+sub usage {
+    pod2usage(-verbose => 0, -exitval => 'NOEXIT');
+    return 2;
 }
 
 ##
@@ -59,3 +124,32 @@ sub ansi_substr_line {
 }
 
 1;
+
+__END__
+
+=encoding utf-8
+
+=head1 NAME
+
+App::ansisubstr - substr command handling ANSI terminal sequences
+
+=head1 VERSION
+
+Version 0.01
+
+=head1 DESCRIPTION
+
+Documentation is included in the script file L<ansisubstr>.
+
+=head1 AUTHOR
+
+Kazumasa Utashiro
+
+=head1 LICENSE
+
+Copyright 2026 Kazumasa Utashiro.
+
+This library is free software; you can redistribute it and/or modify
+it under the same terms as Perl itself.
+
+=cut

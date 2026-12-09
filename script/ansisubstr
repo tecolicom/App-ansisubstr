@@ -1,0 +1,139 @@
+#!/usr/bin/env perl
+
+use strict;
+use warnings;
+use App::ansisubstr;
+
+exit App::ansisubstr->new->run(splice @ARGV);
+
+__END__
+
+=encoding utf-8
+
+=head1 NAME
+
+ansisubstr - substr command handling ANSI terminal sequences
+
+=head1 SYNOPSIS
+
+    ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
+
+    -p, --pad             pad a short line with spaces up to OFFSET
+        --splitwide=XY    characters for the halves of a split wide
+                          character (default: ◖◗)
+    -h, --help
+    -v, --version
+
+=head1 VERSION
+
+Version 0.01
+
+=head1 DESCRIPTION
+
+B<ansisubstr> reads the standard input, and applies Perl's C<substr>
+to each line by the columns on the screen.  ANSI terminal sequences
+take no columns and wide characters take two, and the colors of the
+text are kept.
+
+Without I<REPLACEMENT>, the part of the line in the range is printed.
+With I<REPLACEMENT>, the line with the range replaced is printed, as
+if a string was assigned to C<substr>.  A I<LENGTH> of 0 inserts the
+string.
+
+    $ ansisubstr 4 0 X      insert X at column 4
+    $ ansisubstr 4 2 X      replace columns 4 and 5 by X
+    $ ansisubstr 4 2 ''     remove columns 4 and 5
+    $ ansisubstr -10        the last 10 columns
+    $ ansisubstr 0 -1       all but the last column
+
+Extracting and removing columns are also done by L<ansicut(1)> and
+L<ansicolrm(1)>.  What is new here is inserting and replacing, and
+counting columns from the end of the line.
+
+The command takes no file argument, as L<colrm(1)> does not.
+
+=head2 Columns
+
+Columns are counted from 0, following the rules of Perl's C<substr>.
+
+=over 4
+
+=item *
+
+A negative I<OFFSET> counts from the end of the line.
+
+=item *
+
+Without I<LENGTH>, the range goes to the end of the line.  A negative
+I<LENGTH> leaves that many columns at the end.
+
+=item *
+
+If a part of the range is outside of the line, the part inside is
+used.  If the whole range is outside, the line is printed as it is
+when there is a I<REPLACEMENT>, and an empty line is printed when
+there is not.  With the B<--pad> option, a line shorter than
+I<OFFSET> is filled with spaces first.
+
+=back
+
+A I<REPLACEMENT> beginning with C<-> is put after C<-->, as in
+C<ansisubstr 0 0 -- -x>.  Options may come before or after the
+arguments.
+
+=head2 Wide characters
+
+When an end of the range falls in the middle of a wide character, the
+character is split into the left and right half, shown by C<◖> (LEFT
+HALF BLACK CIRCLE) and C<◗> (RIGHT HALF BLACK CIRCLE), with the color
+of the character.  The columns of the text outside of the range never
+move, except by the difference in width of the replacement.
+
+    $ echo あいうえお | ansisubstr 5 3 XYZ
+    あい◖XYZお
+
+=head1 OPTIONS
+
+=over 4
+
+=item B<-p>, B<--pad>
+
+If the line is shorter than a positive I<OFFSET>, fill it with spaces
+up to I<OFFSET> before processing.
+
+=item B<--splitwide>=I<XY>
+
+Use the characters I<X> and I<Y> for the left and right half of a
+split wide character.  A single character is used for both.  This is
+the same as the option of L<ansifold(1)>.
+
+=item B<-h>, B<--help>
+
+=item B<-v>, B<--version>
+
+=back
+
+=head1 INSTALL
+
+    $ cpanm App::ansisubstr
+
+=head1 SEE ALSO
+
+L<App::ansisubstr|https://github.com/tecolicom/App-ansisubstr>
+
+L<ansifold(1)>, L<ansicut(1)>, L<ansicolrm(1)>
+
+L<Text::ANSI::Fold>
+
+=head1 AUTHOR
+
+Kazumasa Utashiro
+
+=head1 LICENSE
+
+Copyright ©︎ 2026 Kazumasa Utashiro
+
+This library is free software; you can redistribute it and/or modify
+it under the same terms as Perl itself.
+
+=cut
