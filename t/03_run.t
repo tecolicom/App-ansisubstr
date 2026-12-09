@@ -19,6 +19,8 @@ test option => q(-p 4 0 X),            stdin => "ab\n",         expect => "ab  X
 test option => q(9),                   stdin => "abc\n",        expect => "\n";
 test option => q(1 1 X),               stdin => "ab\ncd",       expect => "aX\ncX";
 test option => q(0 0 X),               stdin => "\n",           expect => "X\n";
+test option => q(4 0 X),               stdin => "abcd\r\n",     expect => "abcdX\r\n";
+test option => q(-1 1 X),              stdin => "abcd\r\n",     expect => "abcX\r\n";
 
 for my $args ([], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 0, '-x'], [1, 'b']) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";

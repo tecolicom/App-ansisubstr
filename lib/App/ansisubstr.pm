@@ -55,7 +55,7 @@ sub run {
     binmode STDIN,  ':raw';
     binmode STDOUT, ':raw';
     while (my $line = <STDIN>) {
-	my $nl = $line =~ s/(\n)\z// ? $1 : '';
+	my $nl = $line =~ s/(\r?\n)\z// ? $1 : '';
 	my $text = eval { decode('UTF-8', $line, Encode::FB_CROAK) };
 	if (not defined $text) {
 	    warn "ansisubstr: invalid UTF-8 at line $., passed through\n";
