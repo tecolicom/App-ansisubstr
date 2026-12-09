@@ -24,7 +24,7 @@
 ## Review Focus
 
 1. 負の OFFSET（`ansisubstr -4`）がオプションと解釈されない（Task 3 でテスト）。
-2. `-` で始まる REPLACEMENT（`ansisubstr 0 0 -x`）がオプションと解釈されない（Task 3）。
+2. `-` で始まる REPLACEMENT は `--` の後に置けば通る（`ansisubstr 0 0 -- -x`）。`--` なしなら未知のオプションのエラー（Task 3）。
 3. 最終行に改行がない入力は、改行なしのまま出力される（Task 3）。
 4. 空行の入力で、置き換え `0 0 X` は `X`、切り出しは空行（Task 2）。
 5. 不正な UTF-8 の行は警告を出してそのまま出力され、処理は続く（Task 3）。
@@ -120,10 +120,10 @@ for my $off (-12 .. 12) {
 
 オプション（`has`）: `pad => ' p '`、`splitwide => ' =s '`、`help => ' h '`、`version => ' v '`。`--splitwide=XY` は `/\A(\X)(\X)?/` で左右を取り、1文字なら左右共通。`'<>'` ハンドラは使わない。
 
-引数の解析は次の設定にする（試作で確認済み: `-4` は位置引数、`-p -4 2 -x` は pad と `[-4 2 -x]`）。
+引数の解析は次の設定にする（試作で確認済み: `-4` は位置引数、`4 0 X -p` は pad と `[4 0 X]`、`4 0 -- -x` は `[4 0 -x]`）。オプションは引数の前後どちらに置いてもよい。
 
 ```perl
-Configure qw(bundling require_order),
+Configure qw(bundling permute),
     'prefix_pattern=--|-(?!\d)', 'long_prefix_pattern=--';
 ```
 
@@ -137,15 +137,16 @@ Configure qw(bundling require_order),
 |---|---|---|
 | `4 0 X` | `"あいうえお\n"` | `"あいXうえお\n"` |
 | `-4` | `"abcdefgh\n"` | `"efgh\n"` |
-| `-p -4 2 -x` | `"abcdefgh\n"` | `"abcd-xgh\n"` |
-| `0 0 -x` | `"ab\n"` | `"-xab\n"` |
+| `-4 2 -- -x` | `"abcdefgh\n"` | `"abcd-xgh\n"` |
+| `0 0 -- -x` | `"ab\n"` | `"-xab\n"` |
+| `1 0 X -p` | `"ab\n"` | `"aXb\n"` |
 | `--splitwide='<>' 5 2` | `"あいうえお\n"` | `"><\n"` |
 | `20 0 X` | `"ab\ncd"` | `"ab\ncd"` |
 | `-p 4 0 X` | `"ab\n"` | `"ab  X\n"` |
 | `9` | `"abc\n"` | `"\n"` |
 | `1 1 X` | `"ab\ncd"` | `"aX\ncX"` |
 
-終了ステータス: 引数なし、`a`、`1 2 3 4`、`--undefined 1` がそれぞれ 2。不正な UTF-8（`"\xff\n"` をバイトのまま渡す）で出力がそのまま、ステータス 0。
+終了ステータス: 引数なし、`a`、`1 2 3 4`、`--undefined 1`、`0 0 -x` がそれぞれ 2。不正な UTF-8（`"\xff\n"` をバイトのまま渡す）で出力がそのまま、ステータス 0。
 
 - [ ] **Step 2: 失敗を確認** — `prove -l t/03_run.t` が FAIL。
 
