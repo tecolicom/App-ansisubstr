@@ -48,12 +48,12 @@ sub run {
 
     my %opt = (pad => $app->pad);
     if (defined(my $char = $app->splitwide)) {
-	if ($char eq '') {
-	    @opt{qw(lefthalf righthalf)} = ("\N{NO-BREAK SPACE}") x 2;
-	} else {
-	    $char =~ /\A(\X)(\X)?/;
-	    @opt{qw(lefthalf righthalf)} = ($1, $2 // $1);
+	my @half = eval { halves($char) };
+	if ($@) {
+	    warn "ansisubstr: $@";
+	    return 2;
 	}
+	@opt{qw(lefthalf righthalf)} = @half if @half;
     }
 
     binmode STDIN,  ':raw';
@@ -71,6 +71,24 @@ sub run {
 	print encode('UTF-8', $result), $nl;
     }
     return 0;
+}
+
+##
+## Characters for the left and right half of a split wide character:
+## one or two characters, or unicode names separated by a comma, as
+## the --splitwide option of ansifold.  Return nothing for an empty
+## value.
+##
+sub halves {
+    my $value = shift;
+    return if $value eq '';
+    my @half = $value =~ /\A\X{1,2}\z/ ? $value =~ /\X/g : split /,/, $value, 2;
+    use charnames ':loose';
+    for (@half) {
+	/\A\X\z/ and next;
+	$_ = charnames::string_vianame($_) || die "$_: invalid name\n";
+    }
+    ($half[0], $half[1] // $half[0]);
 }
 
 sub usage {

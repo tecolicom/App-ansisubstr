@@ -9,7 +9,7 @@ ansisubstr - substr command handling ANSI terminal sequences
 
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
-                          character (default: ◖◗, empty: no-break space)
+                          character (default: ◖◗), or unicode names
     -h, --help
     -v, --version
 
@@ -82,9 +82,13 @@ move, except by the difference in width of the replacement.
     split wide character.  A single character is used for both.  This is
     the same as the option of [ansifold(1)](http://man.he.net/man1/ansifold).
 
-    With an empty value, as in `--splitwide=`, the halves are shown by a
-    NO-BREAK SPACE, which looks like a space but is not removed by tools
-    that trim spaces.  This is the default of [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold).
+    A value longer than two characters is evaluated as unicode names.
+    Two names are separated by a comma.  A NO-BREAK SPACE, which looks
+    like a space but is not removed by tools that trim spaces, is given
+    as `--splitwide=NBSP`.
+
+        --splitwide=NBSP
+        --splitwide='LEFT HALF BLACK CIRCLE,RIGHT HALF BLACK CIRCLE'
 
 - **-h**, **--help**
 - **-v**, **--version**
