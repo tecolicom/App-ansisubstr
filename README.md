@@ -89,6 +89,24 @@ move, except by the difference in width of the replacement.
     $ echo あいうえお | ansisubstr 5 3 XYZ
     あい◖XYZお
 
+## Colors
+
+The colors of the text, and other sequences such as OSC 8 hyperlinks,
+are kept in the output.
+
+- An extracted part begins with the colors in effect at the start of the
+range, and ends with a reset.
+- A _REPLACEMENT_ is put as it is, without the colors around it: the
+colors of the text are reset before it, and given again after it.  An
+inserted string does not take the color of the text, nor become a part
+of a hyperlink.
+- To color a _REPLACEMENT_, include the sequences in it, for example by
+[ansiecho(1)](http://man.he.net/man1/ansiecho).  The colors after it are restored.
+
+        $ ansisubstr 4 0 "$(ansiecho -c R '>>')"
+
+- The spaces filled by **--pad** have no color.
+
 # OPTIONS
 
 - **-p**, **--pad**
@@ -121,7 +139,7 @@ move, except by the difference in width of the replacement.
 
 [App::ansisubstr](https://github.com/tecolicom/App-ansisubstr)
 
-[ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm)
+[ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm), [ansiecho(1)](http://man.he.net/man1/ansiecho)
 
 [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold)
 

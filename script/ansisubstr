@@ -112,6 +112,38 @@ move, except by the difference in width of the replacement.
     $ echo あいうえお | ansisubstr 5 3 XYZ
     あい◖XYZお
 
+=head2 Colors
+
+The colors of the text, and other sequences such as OSC 8 hyperlinks,
+are kept in the output.
+
+=over 4
+
+=item *
+
+An extracted part begins with the colors in effect at the start of the
+range, and ends with a reset.
+
+=item *
+
+A I<REPLACEMENT> is put as it is, without the colors around it: the
+colors of the text are reset before it, and given again after it.  An
+inserted string does not take the color of the text, nor become a part
+of a hyperlink.
+
+=item *
+
+To color a I<REPLACEMENT>, include the sequences in it, for example by
+L<ansiecho(1)>.  The colors after it are restored.
+
+    $ ansisubstr 4 0 "$(ansiecho -c R '>>')"
+
+=item *
+
+The spaces filled by B<--pad> have no color.
+
+=back
+
 =head1 OPTIONS
 
 =over 4
@@ -149,7 +181,7 @@ as C<--splitwide=NBSP>.
 
 L<App::ansisubstr|https://github.com/tecolicom/App-ansisubstr>
 
-L<ansifold(1)>, L<ansicut(1)>, L<ansicolrm(1)>
+L<ansifold(1)>, L<ansicut(1)>, L<ansicolrm(1)>, L<ansiecho(1)>
 
 L<Text::ANSI::Fold>
 

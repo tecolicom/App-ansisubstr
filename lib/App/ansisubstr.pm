@@ -168,6 +168,8 @@ sub ansi_substr_line {
     my($text, $offset, $length, $replacement, %opt) = @_;
     my $width = ansi_width($text);
     if ($opt{pad} and $offset > $width) {
+	# reset an open color, if any, not to color the padding
+	$text .= "\e[m" if $text =~ /\e/;
 	$text .= ' ' x ($offset - $width);
 	$width = $offset;
     }

@@ -32,4 +32,8 @@ for (
 like line("\e[45mあいうえお\e[m", 5, 3, "XYZ"),
     qr/^\e\[45mあい◖.*XYZ.*\e\[45mお/, "half keeps color, color resumes";
 
+like line("\e[41mab", 4, 0, "X", pad => 1),
+    qr/^\e\[41mab(?:\e\[[\d;]*m)*\e\[m  X\z/, "padding has no color";
+is line("ab", 4, 0, "X", pad => 1), "ab  X", "no sequence added to plain text";
+
 done_testing;
