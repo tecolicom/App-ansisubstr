@@ -88,14 +88,18 @@ More than three arguments are taken as repeated sets of I<OFFSET>,
 I<LENGTH> and I<REPLACEMENT>, and all of them replace.  Give C<''> as
 I<REPLACEMENT> to remove the range.
 
-They are applied in the given order, each to the result of the
-previous one, as if the command were repeated in a pipeline.  So the
-columns of a later set are moved by the change of width before it.  To
-count all the columns in the original line, give the sets from the
-right.  A set outside of the line is ignored.
+All the columns are counted in the original line.  The sets are
+applied from the one starting at the rightmost column, so that a
+replacement does not move the columns of the others.  Sets starting at
+the same column are applied in the given order, so that the string
+inserted later comes first; their order is up to the user.  A set
+outside of the line is ignored.
 
-    $ echo あいうえおかきくけこ | ansisubstr 8 0 ']' 4 0 '['
+    $ echo あいうえおかきくけこ | ansisubstr 4 0 '[' 8 0 ']'
     あい[うえ]おかきくけこ
+
+    $ echo abcdefgh | ansisubstr 4 2 X 4 0 A
+    abcdAXgh
 
 =head2 Wide characters
 

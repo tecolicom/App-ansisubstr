@@ -84,13 +84,27 @@ sub run {
 }
 
 ##
-## Apply replacements [ OFFSET, LENGTH, REPLACEMENT ] in the given
-## order, each to the result of the previous one, as by a pipe.  A
-## replacement outside of the text is ignored.
+## Apply replacements [ OFFSET, LENGTH, REPLACEMENT ], all counted in
+## the columns of the original TEXT, from the one starting at the
+## rightmost column, so that a replacement does not move the columns
+## of the rest.  Replacements starting at the same column are applied
+## in the given order.  A replacement outside of the text is ignored.
 ##
 sub ansi_substr_multi {
     my($text, $ops, %opt) = @_;
+    my $width = ansi_width($text);
+    my @todo;
     for (@$ops) {
+	my($offset, $length, $replacement) = @$_;
+	if ($opt{pad} and $offset > $width) {
+	    push @todo, [ $offset, $length, $replacement ];
+	} elsif (my($start, $len) = range($width, $offset, $length)) {
+	    push @todo, [ $start, $len, $replacement ];
+	}
+    }
+    # sort is stable for the same start
+    use sort 'stable';
+    for (sort { $b->[0] <=> $a->[0] } @todo) {
 	$text = ansi_substr_line($text, @$_, %opt) // $text;
     }
     $text;
