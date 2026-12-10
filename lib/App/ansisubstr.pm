@@ -176,9 +176,11 @@ sub range {
 }
 
 use charnames ":full";
-use Text::ANSI::Fold qw(ansi_fold);
+use Text::ANSI::Fold qw(:regex);
+use Text::VisualWidth::PP qw(vwidth);
 
-sub ansi_width { (ansi_fold($_[0], -1))[2] }
+# folding the whole text only to measure it is slow for a long line
+sub ansi_width { vwidth($_[0] =~ s/${csi_re}|${ctrl_string_re}//gr) }
 
 ##
 ## Apply substr to TEXT by screen columns.  Return the part in the
@@ -200,8 +202,10 @@ sub ansi_substr_line {
 	lefthalf  => $opt{lefthalf}  // "\N{LEFT HALF BLACK CIRCLE}",
 	righthalf => $opt{righthalf} // "\N{RIGHT HALF BLACK CIRCLE}",
     );
+    # take the rest as it is left in the object, with the colors given
+    # again, instead of folding it to the end
     my @part = map $_ // '',
-	($fold->text($text)->chops(width => [ $start, $len, -1 ]))[0..2];
+	($fold->text($text)->chops(width => [ $start, $len ]))[0, 1], $fold->text;
     defined $replacement or return $part[1];
     # a replacement takes the color at the start of the range, and an
     # insertion the color of the character before it
