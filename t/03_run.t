@@ -25,13 +25,14 @@ test option => q(0 0 X),               stdin => "\n",           expect => "X\n";
 test option => q(4 0 X),               stdin => "abcd\r\n",     expect => "abcdX\r\n";
 test option => q(-1 1 X),              stdin => "abcd\r\n",     expect => "abcX\r\n";
 
-# multiple replacements, counted in the original line
-test option => q(4 0 [ 8 0 ]),         stdin => "あいうえおかきくけこ\n", expect => "あい[うえ]おかきくけこ\n";
+# multiple replacements, applied in the given order as by a pipe
 test option => q(8 0 ] 4 0 [),         stdin => "あいうえおかきくけこ\n", expect => "あい[うえ]おかきくけこ\n";
-test option => q(4 0 A 4 0 B),         stdin => "abcdefgh\n",   expect => "abcdABefgh\n";
+test option => q(4 0 [ 9 0 ]),         stdin => "あいうえおかきくけこ\n", expect => "あい[うえ]おかきくけこ\n";
+test option => q(4 0 A 4 0 B),         stdin => "abcdefgh\n",   expect => "abcdBAefgh\n";
+test option => q(4 0 A 4 2 X),         stdin => "abcdefgh\n",   expect => "abcdXfgh\n";
 test option => q(-2 2 '' 0 1 X),       stdin => "abcdef\n",     expect => "Xbcd\n";
 test option => q(1 0 X 20 0 Y),        stdin => "ab\n",         expect => "aXb\n";
-test option => q(-p 1 0 X 5 0 Y),      stdin => "ab\n",         expect => "aXb   Y\n";
+test option => q(-p 1 0 X 5 0 Y),      stdin => "ab\n",         expect => "aXb  Y\n";
 test option => q(5 3 XYZ 0 1 <),       stdin => "あいうえお\n", expect => "<◗い◖XYZお\n";
 
 for my $args ([1, 2, 'X', 3], [1, 2, 'X', 3, 4], [1, 2, 'X', 'a', 0, 'Y']) {

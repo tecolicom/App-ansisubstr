@@ -65,13 +65,13 @@ More than three arguments are taken as repeated sets of _OFFSET_,
 _LENGTH_ and _REPLACEMENT_, and all of them replace.  Give `''` as
 _REPLACEMENT_ to remove the range.
 
-All the columns are counted in the original line.  The replacements
-are applied from the one starting at the rightmost column, so that a
-replacement does not move the columns of the others.  Insertions at
-the same column are put in the given order.  A set outside of the line
-is ignored.  The result of overlapping ranges is not defined.
+They are applied in the given order, each to the result of the
+previous one, as if the command were repeated in a pipeline.  So the
+columns of a later set are moved by the change of width before it.  To
+count all the columns in the original line, give the sets from the
+right.  A set outside of the line is ignored.
 
-    $ echo あいうえおかきくけこ | ansisubstr 4 0 '[' 8 0 ']'
+    $ echo あいうえおかきくけこ | ansisubstr 8 0 ']' 4 0 '['
     あい[うえ]おかきくけこ
 
 ## Wide characters
