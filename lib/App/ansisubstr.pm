@@ -181,7 +181,36 @@ sub ansi_substr_line {
     );
     my @part = map $_ // '',
 	($fold->text($text)->chops(width => [ $start, $len, -1 ]))[0..2];
-    defined $replacement ? join('', $part[0], $replacement, $part[2]) : $part[1];
+    defined $replacement or return $part[1];
+    # a replacement takes the color at the start of the range, and an
+    # insertion the color of the character before it
+    my $color = $len > 0 ? sgr_state($part[1], 'first') : sgr_state($part[0], 'last');
+    $replacement = $color . $replacement . "\e[m" if $color ne '';
+    join '', $part[0], $replacement, $part[2];
+}
+
+##
+## SGR sequences in effect at the first or last visible character of
+## STRING, since the last reset.
+##
+my $csi_re = qr/\e\[[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e]/;
+my $osc_re = qr/\e\][^\a\e]*(?:\a|\e\\)/;
+
+sub sgr_state {
+    my($string, $which) = @_;
+    my($state, $found) = ('', '');
+    while ($string =~ /\G(?:($csi_re)|$osc_re|(\X))/g) {
+	if (defined(my $seq = $1)) {
+	    $seq =~ /m\z/ or next;
+	    if    ($seq =~ /\A\e\[0*m\z/)  { $state = '' }
+	    elsif ($seq =~ /\A\e\[0*;/)     { $state = $seq }
+	    else                          { $state .= $seq }
+	} elsif (defined $2) {
+	    $found = $state;
+	    last if $which eq 'first';
+	}
+    }
+    $found;
 }
 
 1;

@@ -36,4 +36,14 @@ like line("\e[41mab", 4, 0, "X", pad => 1),
     qr/^\e\[41mab(?:\e\[[\d;]*m)*\e\[m  X\z/, "padding has no color";
 is line("ab", 4, 0, "X", pad => 1), "ab  X", "no sequence added to plain text";
 
+# a replacement takes the color at the start of the range, and an
+# insertion the color of the character before it
+is line("abcdef", 2, 2, "X"), "abXef", "no sequence for plain text";
+like line("\e[31mabcdef\e[m", 2, 2, "X"), qr/^\e\[31mab\e\[m\e\[31mX\e\[m\e\[31mef/, "replacement in red";
+like line("\e[31mab\e[1mcd\e[mef", 2, 2, "X"), qr/\e\[31m\e\[1mX\e\[m(?!\e\[1)/, "red and bold at the start of the range";
+is line("ab\e[31mcdef\e[m", 2, 0, "X"), "abX\e[31mcdef\e[m", "insertion before a color takes the left";
+like line("\e[31mab\e[mcdef", 2, 0, "X"), qr/^\e\[31mab\e\[m\e\[31mX\e\[mcdef\z/, "insertion after a color takes the left";
+is line("\e[31mab\e[m", 0, 0, "X"), "X\e[31mab\e[m", "insertion at the head has no color";
+like line("\e[1mab\e[m", 1, 1, "\e[31mX\e[m"), qr/\e\[1m\e\[31mX\e\[m/, "colored replacement over bold";
+
 done_testing;

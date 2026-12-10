@@ -96,12 +96,14 @@ are kept in the output.
 
 - An extracted part begins with the colors in effect at the start of the
 range, and ends with a reset.
-- A _REPLACEMENT_ is put as it is, without the colors around it: the
-colors of the text are reset before it, and given again after it.  An
-inserted string does not take the color of the text, nor become a part
-of a hyperlink.
+- A _REPLACEMENT_ takes the colors of the text: the colors at the start
+of the range, or for an insertion, the colors of the character before
+it.  This is the same as [ansised(1)](http://man.he.net/man1/ansised).  The original colors are given
+again after it.  Hyperlinks are not inherited.
 - To color a _REPLACEMENT_, include the sequences in it, for example by
-[ansiecho(1)](http://man.he.net/man1/ansiecho).  The colors after it are restored.
+[ansiecho(1)](http://man.he.net/man1/ansiecho).  They are added to the inherited colors, so a red
+string put in a bold text is bold and red.  Begin the string with a
+reset (`\e[m`) to drop the inherited colors.
 
         $ ansisubstr 4 0 "$(ansiecho -c R '>>')"
 
@@ -139,7 +141,7 @@ of a hyperlink.
 
 [App::ansisubstr](https://github.com/tecolicom/App-ansisubstr)
 
-[ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm), [ansiecho(1)](http://man.he.net/man1/ansiecho)
+[ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm), [ansiecho(1)](http://man.he.net/man1/ansiecho), [ansised(1)](http://man.he.net/man1/ansised)
 
 [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold)
 
