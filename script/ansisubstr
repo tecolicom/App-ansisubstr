@@ -17,6 +17,7 @@ ansisubstr - substr command handling ANSI terminal sequences
 =head1 SYNOPSIS
 
     ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
+    ansisubstr [ options ] OFFSET LENGTH REPLACEMENT [ OFFSET LENGTH REPLACEMENT ... ]
 
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
@@ -80,6 +81,21 @@ I<OFFSET> is filled with spaces first.
 A I<REPLACEMENT> beginning with C<-> is put after C<-->, as in
 C<ansisubstr 0 0 -- -x>.  Options may come before or after the
 arguments.
+
+=head2 Multiple replacements
+
+More than three arguments are taken as repeated sets of I<OFFSET>,
+I<LENGTH> and I<REPLACEMENT>, and all of them replace.  Give C<''> as
+I<REPLACEMENT> to remove the range.
+
+All the columns are counted in the original line.  The replacements
+are applied from the one starting at the rightmost column, so that a
+replacement does not move the columns of the others.  Insertions at
+the same column are put in the given order.  A set outside of the line
+is ignored.  The result of overlapping ranges is not defined.
+
+    $ echo あいうえおかきくけこ | ansisubstr 4 0 '[' 8 0 ']'
+    あい[うえ]おかきくけこ
 
 =head2 Wide characters
 

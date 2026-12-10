@@ -6,6 +6,7 @@ ansisubstr - substr command handling ANSI terminal sequences
 # SYNOPSIS
 
     ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
+    ansisubstr [ options ] OFFSET LENGTH REPLACEMENT [ OFFSET LENGTH REPLACEMENT ... ]
 
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
@@ -57,6 +58,21 @@ _OFFSET_ is filled with spaces first.
 A _REPLACEMENT_ beginning with `-` is put after `--`, as in
 `ansisubstr 0 0 -- -x`.  Options may come before or after the
 arguments.
+
+## Multiple replacements
+
+More than three arguments are taken as repeated sets of _OFFSET_,
+_LENGTH_ and _REPLACEMENT_, and all of them replace.  Give `''` as
+_REPLACEMENT_ to remove the range.
+
+All the columns are counted in the original line.  The replacements
+are applied from the one starting at the rightmost column, so that a
+replacement does not move the columns of the others.  Insertions at
+the same column are put in the given order.  A set outside of the line
+is ignored.  The result of overlapping ranges is not defined.
+
+    $ echo あいうえおかきくけこ | ansisubstr 4 0 '[' 8 0 ']'
+    あい[うえ]おかきくけこ
 
 ## Wide characters
 

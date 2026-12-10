@@ -41,10 +41,19 @@ sub run {
 	'prefix_pattern=--|-(?!\d)', 'long_prefix_pattern=--';
     $app->getopt or return usage();
 
-    my($offset, $length, $replacement, @extra) = @ARGV;
-    defined $offset and $offset =~ $integer or return usage();
-    not defined $length or $length =~ $integer or return usage();
-    @extra and return usage();
+    my @ops;
+    if (@ARGV <= 3) {
+	@ops = [ @ARGV ];
+    } else {
+	@ARGV % 3 == 0 or return usage();
+	push @ops, [ splice @ARGV, 0, 3 ] while @ARGV;
+    }
+    for (@ops) {
+	my($offset, $length) = @$_;
+	defined $offset and $offset =~ $integer or return usage();
+	not defined $length or $length =~ $integer or return usage();
+    }
+    my $replace = defined $ops[0][2];
 
     my %opt = (pad => $app->pad);
     if (defined(my $char = $app->splitwide)) {
@@ -66,11 +75,39 @@ sub run {
 	    print $line, $nl;
 	    next;
 	}
-	my $result = ansi_substr_line($text, $offset, $length, $replacement, %opt)
-	    // (defined $replacement ? $text : '');
+	my $result = $replace
+	    ? ansi_substr_multi($text, \@ops, %opt)
+	    : ansi_substr_line($text, @{$ops[0]}[0, 1], undef, %opt) // '';
 	print encode('UTF-8', $result), $nl;
     }
     return 0;
+}
+
+##
+## Apply replacements [ OFFSET, LENGTH, REPLACEMENT ], all counted in
+## the columns of the original TEXT, from the one starting at the
+## rightmost column, so that a replacement does not move the columns
+## of the rest.  Replacements starting at the same column are applied
+## from the last one, to keep insertions in the given order.  A
+## replacement outside of the text is ignored.
+##
+sub ansi_substr_multi {
+    my($text, $ops, %opt) = @_;
+    my $width = ansi_width($text);
+    my @todo;
+    while (my($i, $op) = each @$ops) {
+	my($offset, $length, $replacement) = @$op;
+	if ($opt{pad} and $offset > $width) {
+	    push @todo, [ $offset, $i, $offset, $length, $replacement ];
+	} elsif (my($start, $len) = range($width, $offset, $length)) {
+	    push @todo, [ $start, $i, $start, $len, $replacement ];
+	}
+    }
+    for (sort { $b->[0] <=> $a->[0] or $b->[1] <=> $a->[1] } @todo) {
+	my(undef, undef, @arg) = @$_;
+	$text = ansi_substr_line($text, @arg, %opt) // $text;
+    }
+    $text;
 }
 
 ##
