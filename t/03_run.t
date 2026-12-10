@@ -11,6 +11,7 @@ test option => q(4 0 X),               stdin => "あいうえお\n", expect => "
 test option => q(-4),                  stdin => "abcdefgh\n",   expect => "efgh\n";
 test option => q(-4 2 -- -x),          stdin => "abcdefgh\n",   expect => "abcd-xgh\n";
 test option => q(0 0 -- -x),           stdin => "ab\n",         expect => "-xab\n";
+test option => q(-p -2 0 X),           stdin => "ab\n",         expect => "Xab\n";
 test option => q(1 0 X -p),            stdin => "ab\n",         expect => "aXb\n";
 test option => q(--splitwide='<>' 5 2), stdin => "あいうえお\n", expect => "><\n";
 test option => q(--splitwide=: 5 2),   stdin => "あいうえお\n", expect => "::\n";
@@ -52,7 +53,7 @@ for my $args ([1, 2, 'X', 3], [1, 2, 'X', 3, 4], [1, 2, 'X', 'a', 0, 'Y']) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
 }
 
-for my $args ([], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 0, '-x'], [1, 'b'], ['--splitwide=NO SUCH NAME', 1]) {
+for my $args (['-p4', 0, 'X'], [], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 0, '-x'], [1, 'b'], ['--splitwide=NO SUCH NAME', 1]) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
 }
 

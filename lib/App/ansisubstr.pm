@@ -45,6 +45,15 @@ sub run {
     my $app = shift;
     local @ARGV = map { utf8::is_utf8($_) ? $_ : decode('utf8', $_) } @_;
 
+    # bundled flags followed by a digit, as -p4, would be taken as -p -4
+    for (@ARGV) {
+	last if $_ eq '--';
+	if (/\A-[phv]+\d/) {
+	    warn "ansisubstr: $_: put a space between the option and the number\n";
+	    return usage();
+	}
+    }
+
     use Getopt::EX::Long qw(:DEFAULT ExConfigure Configure);
     ExConfigure BASECLASS => [ __PACKAGE__, 'Getopt::EX' ];
     Configure qw(bundling permute),

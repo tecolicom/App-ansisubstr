@@ -48,6 +48,7 @@
             "Pod::Usage" : "0",
             "Term::ANSIColor::Concise" : "2.08",
             "Text::ANSI::Fold" : "2.40",
+            "Text::VisualWidth::PP" : "0",
             "perl" : "v5.14.0"
          }
       },
