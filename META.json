@@ -46,6 +46,7 @@
             "Getopt::EX::Hashed" : "1.05",
             "Getopt::EX::Long" : "0",
             "Pod::Usage" : "0",
+            "Term::ANSIColor::Concise" : "2.08",
             "Text::ANSI::Fold" : "2.40",
             "perl" : "v5.14.0"
          }

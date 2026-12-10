@@ -19,6 +19,7 @@ ansisubstr - substr command handling ANSI terminal sequences
     ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
     ansisubstr [ options ] OFFSET LENGTH REPLACEMENT [ OFFSET LENGTH REPLACEMENT ... ]
 
+    -c SPEC               color of the next REPLACEMENT
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
                           character (default: ◖◗), or unicode names
@@ -133,11 +134,13 @@ again after it.  Hyperlinks are not inherited.
 
 =item *
 
-To color a I<REPLACEMENT>, include the sequences in it, for example by
-L<ansiecho(1)>.  They are added to the inherited colors, so a red
-string put in a bold text is bold and red.  Begin the string with a
-reset (C<\e[m>) to drop the inherited colors.
+To color a I<REPLACEMENT>, put B<-c> I<SPEC> before it, or include
+the sequences in it, for example by L<ansiecho(1)>.  The color is
+added to the inherited colors, so a red string put in a bold text is
+bold and red.  Begin the spec with C<Z> (reset), as C<-c ZR>, to drop
+the inherited colors.
 
+    $ ansisubstr 4 0 -c R '>>'
     $ ansisubstr 4 0 "$(ansiecho -c R '>>')"
 
 =item *
@@ -149,6 +152,14 @@ The spaces filled by B<--pad> have no color.
 =head1 OPTIONS
 
 =over 4
+
+=item B<-c> I<SPEC>
+
+Color the next I<REPLACEMENT> by I<SPEC>, as the option of
+L<ansiecho(1)>.  It is given for each I<REPLACEMENT>, and is an error
+before other arguments.  See L<Term::ANSIColor::Concise> for the spec.
+
+    $ ansisubstr 0 0 -c R '[' 4 0 -c B ']'
 
 =item B<-p>, B<--pad>
 
@@ -185,7 +196,7 @@ L<App::ansisubstr|https://github.com/tecolicom/App-ansisubstr>
 
 L<ansifold(1)>, L<ansicut(1)>, L<ansicolrm(1)>, L<ansiecho(1)>, L<ansised(1)>
 
-L<Text::ANSI::Fold>
+L<Text::ANSI::Fold>, L<Term::ANSIColor::Concise>
 
 =head1 AUTHOR
 

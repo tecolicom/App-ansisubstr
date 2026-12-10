@@ -5,6 +5,7 @@ use v5.14;
 use warnings;
 
 use Encode;
+use Term::ANSIColor::Concise qw(ansi_color);
 use Pod::Usage;
 
 use Getopt::EX::Hashed 1.05; {
@@ -15,6 +16,15 @@ use Getopt::EX::Hashed 1.05; {
     has splitwide => '   :s  ' ;
     has help      => ' h     ' ;
     has version   => ' v     ' ;
+    has color     => ' c =s  ' , action => sub { $_->pending = $_[1] };
+
+    # arguments in order, each with the color given just before it
+    has pending => ;
+    has ARGS => default => [];
+    has '<>' => sub {
+	push @{$_->ARGS}, [ "$_[0]", $_->pending ];
+	$_->pending = undef;
+    };
 
     has '+help' => sub {
 	pod2usage
@@ -40,18 +50,29 @@ sub run {
     Configure qw(bundling permute),
 	'prefix_pattern=--|-(?!\d)', 'long_prefix_pattern=--';
     $app->getopt or return usage();
-
-    my @ops;
-    if (@ARGV <= 3) {
-	@ops = [ @ARGV ];
-    } else {
-	@ARGV % 3 == 0 or return usage();
-	push @ops, [ splice @ARGV, 0, 3 ] while @ARGV;
+    # arguments after "--"
+    for (@ARGV) {
+	push @{$app->ARGS}, [ $_, $app->pending ];
+	$app->pending = undef;
     }
-    for (@ops) {
-	my($offset, $length) = @$_;
-	defined $offset and $offset =~ $integer or return usage();
-	not defined $length or $length =~ $integer or return usage();
+    defined $app->pending and return usage();
+
+    my @args = @{$app->ARGS};
+    @args or return usage();
+    @args <= 3 or @args % 3 == 0 or return usage();
+    my @ops;
+    while (my @set = splice @args, 0, 3) {
+	my($offset, $length, $replacement) = @set;
+	defined $offset and $offset->[0] =~ $integer or return usage();
+	not defined $length or $length->[0] =~ $integer or return usage();
+	defined $_->[1] and return usage() for grep defined, $offset, $length;
+	if (defined $replacement and defined(my $color = $replacement->[1])) {
+	    $replacement->[0] = eval { ansi_color($color, $replacement->[0]) } // do {
+		warn "ansisubstr: $@";
+		return 2;
+	    };
+	}
+	push @ops, [ map { defined ? $_->[0] : undef } $offset, $length, $replacement ];
     }
     my $replace = defined $ops[0][2];
 

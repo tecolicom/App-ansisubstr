@@ -3,6 +3,7 @@ requires 'Encode';
 requires 'Getopt::EX::Hashed', '1.05';
 requires 'Getopt::EX::Long';
 requires 'Pod::Usage';
+requires 'Term::ANSIColor::Concise', '2.08';
 requires 'Text::ANSI::Fold', '2.40';
 
 on configure => sub {

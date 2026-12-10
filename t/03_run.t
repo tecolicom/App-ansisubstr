@@ -37,6 +37,17 @@ test option => q(1 0 X 20 0 Y),        stdin => "ab\n",         expect => "aXb\n
 test option => q(-p 1 0 X 5 0 Y),      stdin => "ab\n",         expect => "aXb   Y\n";
 test option => q(0 1 < 5 3 XYZ),       stdin => "あいうえお\n", expect => "<◗い◖XYZお\n";
 
+# -c: color the next REPLACEMENT
+use Term::ANSIColor::Concise qw(ansi_color);
+test option => q(4 0 -c R X),          stdin => "abcdefgh\n", expect => "abcd" . ansi_color('R', 'X') . "efgh\n";
+test option => q(4 0 -cB Y 0 1 X),     stdin => "abcdefgh\n", expect => "Xbcd" . ansi_color('B', 'Y') . "efgh\n";
+test option => q(0 0 -cR -- -x),       stdin => "ab\n",       expect => ansi_color('R', '-x') . "ab\n";
+test option => q(-p 4 0 -c R X),       stdin => "ab\n",       expect => "ab  " . ansi_color('R', 'X') . "\n";
+
+for my $args (['-c', 'R', 4, 0, 'X'], [4, '-c', 'R', 0, 'X'], [4, 0, 'X', '-c', 'R'], [4, '-cR'], [0, 0, '-c', 'NOSUCH', 'X']) {
+    is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
+}
+
 for my $args ([1, 2, 'X', 3], [1, 2, 'X', 3, 4], [1, 2, 'X', 'a', 0, 'Y']) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
 }

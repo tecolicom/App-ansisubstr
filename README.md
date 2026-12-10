@@ -8,6 +8,7 @@ ansisubstr - substr command handling ANSI terminal sequences
     ansisubstr [ options ] OFFSET [ LENGTH [ REPLACEMENT ] ]
     ansisubstr [ options ] OFFSET LENGTH REPLACEMENT [ OFFSET LENGTH REPLACEMENT ... ]
 
+    -c SPEC               color of the next REPLACEMENT
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
                           character (default: ◖◗), or unicode names
@@ -100,16 +101,26 @@ range, and ends with a reset.
 of the range, or for an insertion, the colors of the character before
 it.  This is the same as [ansised(1)](http://man.he.net/man1/ansised).  The original colors are given
 again after it.  Hyperlinks are not inherited.
-- To color a _REPLACEMENT_, include the sequences in it, for example by
-[ansiecho(1)](http://man.he.net/man1/ansiecho).  They are added to the inherited colors, so a red
-string put in a bold text is bold and red.  Begin the string with a
-reset (`\e[m`) to drop the inherited colors.
+- To color a _REPLACEMENT_, put **-c** _SPEC_ before it, or include
+the sequences in it, for example by [ansiecho(1)](http://man.he.net/man1/ansiecho).  The color is
+added to the inherited colors, so a red string put in a bold text is
+bold and red.  Begin the spec with `Z` (reset), as `-c ZR`, to drop
+the inherited colors.
 
+        $ ansisubstr 4 0 -c R '>>'
         $ ansisubstr 4 0 "$(ansiecho -c R '>>')"
 
 - The spaces filled by **--pad** have no color.
 
 # OPTIONS
+
+- **-c** _SPEC_
+
+    Color the next _REPLACEMENT_ by _SPEC_, as the option of
+    [ansiecho(1)](http://man.he.net/man1/ansiecho).  It is given for each _REPLACEMENT_, and is an error
+    before other arguments.  See [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) for the spec.
+
+        $ ansisubstr 0 0 -c R '[' 4 0 -c B ']'
 
 - **-p**, **--pad**
 
@@ -143,7 +154,7 @@ reset (`\e[m`) to drop the inherited colors.
 
 [ansifold(1)](http://man.he.net/man1/ansifold), [ansicut(1)](http://man.he.net/man1/ansicut), [ansicolrm(1)](http://man.he.net/man1/ansicolrm), [ansiecho(1)](http://man.he.net/man1/ansiecho), [ansised(1)](http://man.he.net/man1/ansised)
 
-[Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold)
+[Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise)
 
 # AUTHOR
 
