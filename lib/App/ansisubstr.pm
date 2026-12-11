@@ -226,8 +226,11 @@ sub ansi_substr_line {
     defined $replacement or return $part[1];
     # a replacement takes the color at the start of the range, and an
     # insertion the color of the character before it
-    my $color = $len > 0 ? sgr_state($part[1], 'first') : sgr_state($part[0], 'last');
-    $replacement = $color . $replacement . "\e[m" if $color ne '';
+    # an empty replacement needs no color
+    if ($replacement ne '') {
+	my $color = $len > 0 ? sgr_state($part[1], 'first') : sgr_state($part[0], 'last');
+	$replacement = $color . $replacement . "\e[m" if $color ne '';
+    }
     join '', $part[0], $replacement, $part[2];
 }
 
