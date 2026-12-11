@@ -67,8 +67,12 @@ A negative I<OFFSET> counts from the end of the line.
 
 =item *
 
-Without I<LENGTH>, the range goes to the end of the line.  A negative
-I<LENGTH> leaves that many columns at the end.
+Without I<LENGTH>, or with an empty I<LENGTH> as C<''>, the range
+goes to the end of the line.  A negative I<LENGTH> leaves that many
+columns at the end.
+
+    $ echo abcdefgh | ansisubstr 5 '' XYZ
+    abcdeXYZ
 
 =item *
 

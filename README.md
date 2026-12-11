@@ -49,8 +49,13 @@ The command takes no file argument, as [colrm(1)](http://man.he.net/man1/colrm) 
 Columns are counted from 0, following the rules of Perl's `substr`.
 
 - A negative _OFFSET_ counts from the end of the line.
-- Without _LENGTH_, the range goes to the end of the line.  A negative
-_LENGTH_ leaves that many columns at the end.
+- Without _LENGTH_, or with an empty _LENGTH_ as `''`, the range
+goes to the end of the line.  A negative _LENGTH_ leaves that many
+columns at the end.
+
+        $ echo abcdefgh | ansisubstr 5 '' XYZ
+        abcdeXYZ
+
 - If a part of the range is outside of the line, the part inside is
 used.  If the whole range is outside, the line is printed as it is
 when there is a _REPLACEMENT_, and an empty line is printed when
