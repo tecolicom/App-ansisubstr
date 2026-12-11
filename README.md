@@ -12,7 +12,7 @@ ansisubstr - substr command handling ANSI terminal sequences
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
                           character (default: ◖◗), or unicode names,
-                          empty not to split
+                          never not to split
     -h, --help
     -v, --version
 
@@ -87,7 +87,7 @@ character is split into the left and right half, shown by `◖` (LEFT
 HALF BLACK CIRCLE) and `◗` (RIGHT HALF BLACK CIRCLE), with the color
 of the character.  The columns of the text outside of the range never
 move, except by the difference in width of the replacement.
-Use `--splitwide ''` not to split them.
+Use `--splitwide=never` not to split them.
 
     $ echo あいうえお | ansisubstr 5 3 XYZ
     あい◖XYZお
@@ -143,13 +143,13 @@ the inherited colors.
         --splitwide=NBSP
         --splitwide='LEFT HALF BLACK CIRCLE,RIGHT HALF BLACK CIRCLE'
 
-    An empty value, as `--splitwide ''`, does not split wide characters.
-    A wide character on a boundary goes to the part after it, or to the
+    The value `never`, or an empty value as `--splitwide ''`, does not
+    split wide characters.  A wide character on a boundary goes to the part after it, or to the
     part before it if that part has no other character, as by
     [ansicolrm(1)](http://man.he.net/man1/ansicolrm) without **--splitwide**.  The range moves by a column
     then.
 
-        $ echo あいう | ansisubstr --splitwide '' 3 2 X
+        $ echo あいう | ansisubstr --splitwide=never 3 2 X
         あXう
 
 - **-h**, **--help**

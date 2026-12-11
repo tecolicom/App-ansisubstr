@@ -87,8 +87,11 @@ sub run {
 
     my %opt = (pad => $app->pad, splitwide => 1);
     if (defined(my $char = $app->splitwide)) {
-	# an empty value does not split wide characters
-	$opt{splitwide} = 0 if $char eq '';
+	# an empty value or "never" does not split wide characters
+	if ($char eq '' or lc $char eq 'never') {
+	    $opt{splitwide} = 0;
+	    $char = '';
+	}
 	my @half = eval { halves($char) };
 	if ($@) {
 	    warn "ansisubstr: $@";

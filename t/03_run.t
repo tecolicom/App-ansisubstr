@@ -18,6 +18,8 @@ test option => q(--splitwide=: 5 2),   stdin => "あいうえお\n", expect => "
 # an empty value does not split wide characters
 test option => q(--splitwide '' 5 2),   stdin => "あいうえお\n", expect => "う\n";
 test option => q(--splitwide '' 5 2 X), stdin => "あいうえお\n", expect => "あいXえお\n";
+test option => q(--splitwide=never 5 2 X), stdin => "あいうえお\n", expect => "あいXえお\n";
+test option => q(--splitwide=NEVER 5 2 X), stdin => "あいうえお\n", expect => "あいXえお\n";
 test option => q(--splitwide : 5 2),    stdin => "あいうえお\n", expect => "::\n";
 test option => q(--splitwide=NBSP 5 2), stdin => "あいうえお\n", expect => "\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}\n";
 test option => q(--splitwide='LEFT HALF BLACK CIRCLE,BLACK CIRCLE' 5 2), stdin => "あいうえお\n", expect => "●◖\n";
