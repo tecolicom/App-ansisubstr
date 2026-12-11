@@ -1,7 +1,7 @@
 package App::ansisubstr;
 our $VERSION = "0.01";
 
-use v5.14;
+use v5.16;
 use warnings;
 
 use Encode;
