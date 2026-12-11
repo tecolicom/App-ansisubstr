@@ -81,7 +81,7 @@ sub run {
 		return 2;
 	    };
 	}
-	push @ops, [ map { defined ? $_->[0] : undef } $offset, $length, $replacement ];
+	push @ops, [ map { defined($_) ? $_->[0] : undef } $offset, $length, $replacement ];
     }
     my $replace = defined $ops[0][2];
 
