@@ -72,6 +72,10 @@ for my $args (['-p4', 0, 'X'], [], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 
     is $r->status, 0, "status 0";
 }
 
+for my $opt ('-h', '--help', '-v', '--version') {
+    is ansisubstr($opt)->run->status, 0, "status 0: $opt";
+}
+
 {
     # invalid UTF-8 is passed through with a warning
     open my $fh, '>:raw', "t/invalid.tmp" or die;
