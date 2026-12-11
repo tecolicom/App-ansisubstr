@@ -1,4 +1,4 @@
-requires 'perl', '5.016';
+requires 'perl', '5.024';
 requires 'Encode';
 requires 'Getopt::EX::Hashed', '1.05';
 requires 'Getopt::EX::Long';
