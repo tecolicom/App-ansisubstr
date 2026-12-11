@@ -1,4 +1,4 @@
-
+[![Actions Status](https://github.com/tecolicom/App-ansisubstr/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/tecolicom/App-ansisubstr/actions?workflow=test) [![MetaCPAN Release](https://badge.fury.io/pl/App-ansisubstr.svg)](https://metacpan.org/release/App-ansisubstr)
 # NAME
 
 ansisubstr - substr command handling ANSI terminal sequences
@@ -11,7 +11,8 @@ ansisubstr - substr command handling ANSI terminal sequences
     -c SPEC               color of the next REPLACEMENT
     -p, --pad             pad a short line with spaces up to OFFSET
         --splitwide=XY    characters for the halves of a split wide
-                          character (default: ◖◗), or unicode names
+                          character (default: ◖◗), or unicode names,
+                          empty not to split
     -h, --help
     -v, --version
 
@@ -86,6 +87,7 @@ character is split into the left and right half, shown by `◖` (LEFT
 HALF BLACK CIRCLE) and `◗` (RIGHT HALF BLACK CIRCLE), with the color
 of the character.  The columns of the text outside of the range never
 move, except by the difference in width of the replacement.
+Use `--splitwide=` not to split them.
 
     $ echo あいうえお | ansisubstr 5 3 XYZ
     あい◖XYZお
@@ -140,6 +142,18 @@ the inherited colors.
 
         --splitwide=NBSP
         --splitwide='LEFT HALF BLACK CIRCLE,RIGHT HALF BLACK CIRCLE'
+
+    An empty value, as `--splitwide=`, does not split wide characters.
+    A wide character on a boundary goes to the part after it, or to the
+    part before it if that part has no other character, as by
+    [ansicolrm(1)](http://man.he.net/man1/ansicolrm) without **--splitwide**.  The range moves by a column
+    then.
+
+        $ echo あいう | ansisubstr --splitwide= 3 2 X
+        あXう
+
+    The value is given with `=`.  Without it, the option is an error,
+    because the next argument would be taken as the value.
 
 - **-h**, **--help**
 - **-v**, **--version**

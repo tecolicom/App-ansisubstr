@@ -52,6 +52,11 @@ sub run {
 	    warn "ansisubstr: $_: put a space between the option and the number\n";
 	    return usage();
 	}
+	# without =, the next argument would be taken as the value
+	if (/\A--(\w+)\z/ and length $1 > 1 and index('splitwide', $1) == 0) {
+	    warn "ansisubstr: $_: give the value with =\n";
+	    return usage();
+	}
     }
 
     use Getopt::EX::Long qw(:DEFAULT ExConfigure Configure);
@@ -85,8 +90,10 @@ sub run {
     }
     my $replace = defined $ops[0][2];
 
-    my %opt = (pad => $app->pad);
+    my %opt = (pad => $app->pad, splitwide => 1);
     if (defined(my $char = $app->splitwide)) {
+	# an empty value does not split wide characters
+	$opt{splitwide} = 0 if $char eq '';
 	my @half = eval { halves($char) };
 	if ($@) {
 	    warn "ansisubstr: $@";
@@ -207,7 +214,7 @@ sub ansi_substr_line {
     }
     my($start, $len) = range($width, $offset, $length) or return undef;
     my $fold = Text::ANSI::Fold->new(
-	splitwide => 1,
+	splitwide => $opt{splitwide} // 1,
 	lefthalf  => $opt{lefthalf}  // "\N{LEFT HALF BLACK CIRCLE}",
 	righthalf => $opt{righthalf} // "\N{RIGHT HALF BLACK CIRCLE}",
     );

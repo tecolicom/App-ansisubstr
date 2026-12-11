@@ -60,6 +60,17 @@
       }
    },
    "release_status" : "unstable",
+   "resources" : {
+      "bugtracker" : {
+         "web" : "https://github.com/tecolicom/App-ansisubstr/issues"
+      },
+      "homepage" : "https://github.com/tecolicom/App-ansisubstr",
+      "repository" : {
+         "type" : "git",
+         "url" : "https://github.com/tecolicom/App-ansisubstr.git",
+         "web" : "https://github.com/tecolicom/App-ansisubstr"
+      }
+   },
    "version" : "0.01",
    "x_authority" : "cpan:UTASHIRO",
    "x_contributors" : [
