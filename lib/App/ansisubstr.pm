@@ -13,7 +13,7 @@ use Getopt::EX::Hashed 1.05; {
     Getopt::EX::Hashed->configure(DEFAULT => [ is => 'rw' ]);
 
     has pad       => ' p     ' ;
-    has splitwide => '   :s  ' ;
+    has splitwide => '   =s  ' ;
     has help      => ' h     ' ;
     has version   => ' v     ' ;
     has color     => ' c =s  ' , action => sub { $_->pending = $_[1] };
@@ -50,11 +50,6 @@ sub run {
 	last if $_ eq '--';
 	if (/\A-[phv]+\d/) {
 	    warn "ansisubstr: $_: put a space between the option and the number\n";
-	    return usage();
-	}
-	# without =, the next argument would be taken as the value
-	if (/\A--(\w+)\z/ and length $1 > 1 and index('splitwide', $1) == 0) {
-	    warn "ansisubstr: $_: give the value with =\n";
 	    return usage();
 	}
     }

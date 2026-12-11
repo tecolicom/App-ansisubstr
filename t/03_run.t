@@ -16,8 +16,9 @@ test option => q(1 0 X -p),            stdin => "ab\n",         expect => "aXb\n
 test option => q(--splitwide='<>' 5 2), stdin => "あいうえお\n", expect => "><\n";
 test option => q(--splitwide=: 5 2),   stdin => "あいうえお\n", expect => "::\n";
 # an empty value does not split wide characters
-test option => q(--splitwide= 5 2),    stdin => "あいうえお\n", expect => "う\n";
-test option => q(--splitwide= 5 2 X),  stdin => "あいうえお\n", expect => "あいXえお\n";
+test option => q(--splitwide '' 5 2),   stdin => "あいうえお\n", expect => "う\n";
+test option => q(--splitwide '' 5 2 X), stdin => "あいうえお\n", expect => "あいXえお\n";
+test option => q(--splitwide : 5 2),    stdin => "あいうえお\n", expect => "::\n";
 test option => q(--splitwide=NBSP 5 2), stdin => "あいうえお\n", expect => "\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}\n";
 test option => q(--splitwide='LEFT HALF BLACK CIRCLE,BLACK CIRCLE' 5 2), stdin => "あいうえお\n", expect => "●◖\n";
 test option => q(20 0 X),              stdin => "ab\ncd",       expect => "ab\ncd";
@@ -55,7 +56,7 @@ for my $args ([1, 2, 'X', 3], [1, 2, 'X', 3, 4], [1, 2, 'X', 'a', 0, 'Y']) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
 }
 
-for my $args (['-p4', 0, 'X'], [], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 0, '-x'], [1, 'b'], ['--splitwide=NO SUCH NAME', 1], [1, '--splitwide'], ['--split', 5, 2]) {
+for my $args (['-p4', 0, 'X'], [], ['a'], [1, 2, 3, 4], ['--undefined', 1], [0, 0, '-x'], [1, 'b'], ['--splitwide=NO SUCH NAME', 1], [1, '--splitwide'], ['--splitwide=', 1]) {
     is ansisubstr(@$args)->setstdin("abc\n")->run->status, 2, "status 2: @$args";
 }
 
